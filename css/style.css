@@ -1,0 +1,363 @@
+/* ============================================================
+   FOR SHIRLEY — a letter from dusk to dawn
+   cream daylight → golden hour → warm night → dawn
+   ============================================================ */
+
+:root{
+  --paper:   #faf5ec;
+  --ink:     #4d4038;
+  --ink-soft:#8a7a6d;
+  --blush:   #e8b4b8;
+  --rose:    #d493a0;
+  --gold:    #c2a05e;
+  --gold-lt: #e6d3a8;
+  --cream:   #fdf9f0;
+  --serif:   "Didot","Bodoni MT","Playfair Display","Cormorant Garamond",Georgia,"Times New Roman",serif;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html,body{ height:100%; overflow:hidden; }
+
+body{
+  font-family:var(--serif);
+  color:var(--ink);
+  background:var(--paper);
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-user-select:none;
+  transition:color 1.8s ease;
+}
+body[data-scene="3"], body[data-scene="4"]{ color:#f3e9dd; }
+
+/* ---------- background: four crossfading skies ---------- */
+.sky{
+  position:fixed; inset:0; opacity:0; z-index:0;
+  transition:opacity 2.8s ease;
+  pointer-events:none;
+}
+.sky-day{
+  background:
+    radial-gradient(120% 90% at 50% -10%, #fffdf7 0%, rgba(255,253,247,0) 55%),
+    radial-gradient(90% 70% at 85% 100%, rgba(232,180,184,.28) 0%, rgba(232,180,184,0) 60%),
+    linear-gradient(175deg, #fbf6ed 0%, #f7ecdf 55%, #f4e2d6 100%);
+}
+.sky-gold{
+  background:
+    radial-gradient(110% 80% at 50% 110%, rgba(226,178,120,.5) 0%, rgba(226,178,120,0) 62%),
+    radial-gradient(80% 60% at 15% 0%, rgba(255,250,238,.9) 0%, rgba(255,250,238,0) 60%),
+    linear-gradient(178deg, #faf1e0 0%, #f6e3c8 48%, #eec9ac 100%);
+}
+.sky-night{
+  background:
+    radial-gradient(120% 90% at 50% 115%, rgba(146,94,109,.55) 0%, rgba(146,94,109,0) 60%),
+    radial-gradient(70% 50% at 78% 12%, rgba(240,214,166,.14) 0%, rgba(240,214,166,0) 55%),
+    linear-gradient(176deg, #3b3145 0%, #4c3a51 45%, #6d4a58 100%);
+}
+.sky-dawn{
+  background:
+    radial-gradient(120% 85% at 50% 115%, rgba(240,196,170,.6) 0%, rgba(240,196,170,0) 65%),
+    radial-gradient(90% 65% at 50% -15%, #fffdf8 0%, rgba(255,253,248,0) 60%),
+    linear-gradient(177deg, #fbf6ec 0%, #f9ebda 50%, #f3d8c4 100%);
+}
+body[data-scene="0"] .sky-day,
+body[data-scene="1"] .sky-day    { opacity:1; }
+body[data-scene="2"] .sky-gold   { opacity:1; }
+body[data-scene="3"] .sky-night,
+body[data-scene="4"] .sky-night  { opacity:1; }
+body[data-scene="5"] .sky-dawn   { opacity:1; }
+
+/* ---------- grain, canvas ---------- */
+#grain{
+  position:fixed; inset:0; z-index:6; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+}
+#fx{ position:fixed; inset:0; z-index:2; pointer-events:none; }
+
+/* ---------- stage & scenes ---------- */
+#stage{
+  position:fixed; inset:0; z-index:3;
+  height:100dvh;
+}
+.scene{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:8vh 8vw;
+  opacity:0; visibility:hidden;
+  transition:opacity 1.6s ease, visibility 0s linear 1.6s;
+}
+.scene.active{
+  opacity:1; visibility:visible;
+  transition:opacity 1.6s ease .9s, visibility 0s;
+}
+
+/* ---------- shared type ---------- */
+.kicker{
+  font-size:.72rem; letter-spacing:.5em; text-indent:.5em;
+  text-transform:uppercase; color:var(--gold);
+  font-family:var(--serif);
+}
+body[data-scene="3"] .kicker, body[data-scene="4"] .kicker{ color:var(--gold-lt); }
+
+.rule{
+  width:52px; height:1px; border:none;
+  background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin:1.6rem auto;
+}
+
+.display{
+  font-weight:400; font-style:italic;
+  font-size:clamp(2.3rem, 8.5vw, 4.6rem);
+  line-height:1.18; letter-spacing:.01em;
+}
+.lines p{
+  font-size:clamp(1.05rem, 4.2vw, 1.45rem);
+  line-height:2.1; font-style:italic; color:var(--ink-soft);
+  transition:color 1.8s ease;
+}
+body[data-scene="3"] .lines p, body[data-scene="4"] .lines p{ color:#e8d9c6; }
+
+/* staggered line reveal */
+.reveal{ opacity:0; transform:translateY(14px); filter:blur(4px); }
+.scene.active .reveal{
+  animation:rise-in 1.6s cubic-bezier(.22,.6,.2,1) forwards;
+  animation-delay:var(--d,0s);
+}
+@keyframes rise-in{
+  to{ opacity:1; transform:translateY(0); filter:blur(0); }
+}
+
+/* ---------- tap hint ---------- */
+#hint{
+  position:fixed; left:50%; bottom:max(4.5vh, env(safe-area-inset-bottom, 0px) + 3vh);
+  transform:translateX(-50%);
+  z-index:5; pointer-events:none;
+  font-size:.66rem; letter-spacing:.42em; text-indent:.42em; text-transform:uppercase;
+  color:var(--ink-soft); opacity:0; transition:opacity 1.2s ease, color 1.8s ease;
+}
+body[data-scene="3"] #hint, body[data-scene="4"] #hint{ color:#d9c6b4; }
+#hint.show{ opacity:.85; animation:hint-breathe 2.6s ease-in-out infinite; }
+@keyframes hint-breathe{ 50%{ opacity:.35; } }
+
+/* ---------- audio toggle ---------- */
+#audioBtn{
+  position:fixed; top:max(18px, env(safe-area-inset-top, 0px) + 10px); right:18px;
+  z-index:8; width:42px; height:42px; border-radius:50%;
+  border:1px solid rgba(194,160,94,.5);
+  background:rgba(253,249,240,.12);
+  backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  color:inherit; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:color 1.8s ease, transform .3s ease;
+}
+#audioBtn:active{ transform:scale(.92); }
+#audioBtn svg{ width:17px; height:17px; display:block; }
+#audioBtn .slash{ transition:opacity .3s; }
+#audioBtn.on .slash{ opacity:0; }
+
+/* ============================================================
+   SCENE 0 — cover
+   ============================================================ */
+#seal{
+  width:88px; height:88px; border-radius:50%;
+  border:1px solid rgba(194,160,94,.55);
+  display:flex; align-items:center; justify-content:center;
+  font-style:italic; font-size:2.1rem; color:var(--gold);
+  margin:2.4rem auto 0;
+  position:relative; background:rgba(255,253,247,.35);
+}
+.scene.active #seal{
+  animation:rise-in 1.6s cubic-bezier(.22,.6,.2,1) forwards var(--d,0s),
+            seal-breathe 3.4s ease-in-out infinite calc(var(--d,0s) + 1.6s);
+}
+#seal::before{
+  content:""; position:absolute; inset:-9px; border-radius:50%;
+  border:1px solid rgba(194,160,94,.22);
+}
+@keyframes seal-breathe{
+  50%{ box-shadow:0 0 34px rgba(226,178,120,.5); }
+}
+.cover-tap{
+  margin-top:3rem; font-size:.66rem; letter-spacing:.42em; text-indent:.42em;
+  text-transform:uppercase; color:var(--ink-soft);
+}
+.scene.active .cover-tap{
+  animation:rise-in 1.6s cubic-bezier(.22,.6,.2,1) forwards var(--d,0s),
+            hint-breathe 2.8s ease-in-out infinite calc(var(--d,0s) + 1.6s);
+}
+
+/* ============================================================
+   SCENE 2 — golden stars behind the blessing
+   ============================================================ */
+.deco{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.tw-star{
+  position:absolute; width:5px; height:5px;
+  background:var(--gold);
+  clip-path:polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity:0;
+}
+.scene.active .tw-star{
+  animation:star-pop 1.2s ease forwards var(--d), star-twinkle 3.2s ease-in-out infinite calc(var(--d) + 1.2s);
+}
+@keyframes star-pop{ from{ opacity:0; transform:scale(0) rotate(-40deg);} to{ opacity:var(--o,.8); transform:scale(1) rotate(0);} }
+@keyframes star-twinkle{ 50%{ opacity:calc(var(--o,.8) * .25); transform:scale(.75);} }
+
+/* ============================================================
+   SCENE 3 — the family sky
+   ============================================================ */
+#nightSky{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+
+#moon{
+  position:absolute; top:6%; right:7%;
+  width:min(30vw,150px); height:min(30vw,150px);
+  opacity:0; transition:opacity 3s ease 1s;
+}
+.scene.active #moon{ opacity:1; }
+
+/* the family: three bright stars + one small star arriving */
+#family{
+  position:absolute; top:24%; left:50%; transform:translateX(-50%);
+  width:min(72vw,300px); height:120px; pointer-events:none;
+}
+.fam-star{
+  position:absolute; background:var(--gold-lt);
+  clip-path:polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter:drop-shadow(0 0 8px rgba(240,214,166,.9));
+  opacity:0;
+}
+.scene.active .fam-star{
+  animation:star-pop 1.6s ease forwards var(--d), fam-glow 4s ease-in-out infinite calc(var(--d) + 1.6s);
+}
+@keyframes fam-glow{ 50%{ filter:drop-shadow(0 0 16px rgba(240,214,166,1)); } }
+.fam-star.new{
+  animation:new-star-arrive 3.2s ease forwards var(--d), fam-glow 3s ease-in-out infinite calc(var(--d) + 3.2s) !important;
+}
+@keyframes new-star-arrive{
+  0%{ opacity:0; transform:translateY(-34px) scale(0); }
+  55%{ opacity:1; transform:translateY(4px) scale(1.25); }
+  100%{ opacity:1; transform:translateY(0) scale(1); }
+}
+.fam-star.new::after{
+  content:""; position:absolute; inset:-12px; border-radius:50%;
+  border:1px solid rgba(240,214,166,.55);
+  animation:halo 3s ease-out infinite 3.4s; opacity:0;
+}
+@keyframes halo{
+  0%{ opacity:.8; transform:scale(.4);} 100%{ opacity:0; transform:scale(1.5);}
+}
+
+/* floating hearts */
+.heart{
+  position:absolute; bottom:-30px;
+  width:var(--s,14px); height:var(--s,14px);
+  background:var(--blush); opacity:0;
+  transform:rotate(45deg);
+  animation:heart-rise var(--dur,11s) linear forwards;
+  filter:drop-shadow(0 0 6px rgba(232,180,184,.55));
+}
+.heart::before,.heart::after{
+  content:""; position:absolute; width:100%; height:100%;
+  border-radius:50%; background:inherit;
+}
+.heart::before{ left:-50%; }
+.heart::after{ top:-50%; }
+@keyframes heart-rise{
+  0%{ opacity:0; transform:translate(0,0) rotate(45deg); }
+  8%{ opacity:var(--o,.5); }
+  85%{ opacity:var(--o,.5); }
+  100%{ opacity:0; transform:translate(var(--drift,20px),-108vh) rotate(45deg); }
+}
+
+/* growing flowers along the bottom */
+#garden{
+  position:absolute; left:0; right:0; bottom:0; height:34vh;
+  pointer-events:none;
+}
+#garden svg{ position:absolute; bottom:-4px; }
+.stem{
+  fill:none; stroke:#b9a08a; stroke-width:1.6; stroke-linecap:round;
+  stroke-dasharray:1; stroke-dashoffset:1; opacity:.9;
+}
+.scene.active .stem{ animation:grow 3.2s ease-out forwards var(--d); }
+@keyframes grow{ to{ stroke-dashoffset:0; } }
+.blossom{ opacity:0; transform-origin:center; transform:scale(0); }
+.scene.active .blossom{ animation:unfurl 2s cubic-bezier(.2,.7,.3,1.2) forwards calc(var(--d) + 2.6s); }
+@keyframes unfurl{ to{ opacity:1; transform:scale(1);} }
+.leaf{ fill:#a4977f; opacity:0; }
+.scene.active .leaf{ animation:unfurl 1.8s ease forwards calc(var(--d) + 1.8s); }
+
+.sky-caption{
+  position:relative; z-index:1;
+  font-style:italic; font-size:clamp(1.05rem, 4.4vw, 1.5rem);
+  line-height:1.9; color:#f0e4d2;
+}
+
+/* ============================================================
+   SCENE 4 — wishes as lanterns
+   ============================================================ */
+#wishBtn{
+  font-family:var(--serif); font-style:italic;
+  font-size:clamp(1.05rem, 4vw, 1.3rem); letter-spacing:.06em;
+  color:#f6ecd9; background:transparent;
+  border:1px solid rgba(240,214,166,.6); border-radius:999px;
+  padding:1em 2.6em; cursor:pointer; position:relative; z-index:2;
+  transition:opacity 1s ease, transform 1s ease, box-shadow .4s ease;
+}
+.scene.active #wishBtn{
+  animation:rise-in 1.6s cubic-bezier(.22,.6,.2,1) forwards var(--d,0s),
+            btn-breathe 3.2s ease-in-out infinite calc(var(--d,0s) + 1.6s);
+}
+@keyframes btn-breathe{ 50%{ box-shadow:0 0 30px rgba(240,214,166,.35);} }
+#wishBtn:active{ transform:scale(.95); }
+.scene.active #wishBtn.gone{
+  opacity:0; pointer-events:none; transform:translateY(-16px); animation:none;
+}
+
+#lanterns{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.lantern{
+  position:absolute; bottom:-70px; left:var(--x,50%);
+  transform:translateX(-50%);
+  animation:lantern-rise var(--dur,12s) linear forwards;
+  opacity:0;
+}
+@keyframes lantern-rise{
+  0%{ opacity:0; transform:translate(-50%,0); }
+  6%{ opacity:1; }
+  82%{ opacity:1; }
+  100%{ opacity:0; transform:translate(-50%,-118vh); }
+}
+.lantern span{
+  display:block; white-space:nowrap;
+  font-style:italic; font-size:var(--fs,1rem); letter-spacing:.1em;
+  color:#fdf4de;
+  padding:.55em 1.25em; border-radius:999px;
+  border:1px solid rgba(240,214,166,.35);
+  background:radial-gradient(ellipse at 50% 120%, rgba(226,168,110,.42), rgba(226,168,110,.08) 70%);
+  box-shadow:0 0 22px rgba(240,196,130,.35), inset 0 -6px 16px rgba(240,196,130,.22);
+  text-shadow:0 0 10px rgba(255,236,190,.8);
+  animation:lantern-sway var(--sway,4s) ease-in-out infinite alternate;
+}
+@keyframes lantern-sway{
+  from{ transform:translateX(calc(var(--amp,14px) * -1)) rotate(-2deg); }
+  to  { transform:translateX(var(--amp,14px)) rotate(2deg); }
+}
+
+/* ============================================================
+   SCENE 5 — final
+   ============================================================ */
+.signature{
+  font-style:italic; font-size:clamp(1.35rem, 5vw, 1.9rem);
+  color:var(--ink);
+}
+.hb-heart{ color:var(--rose); font-style:normal; display:inline-block; animation:beat 1.8s ease-in-out infinite; }
+@keyframes beat{ 0%,100%{ transform:scale(1);} 12%{ transform:scale(1.22);} 24%{ transform:scale(1);} 36%{ transform:scale(1.14);} 48%{transform:scale(1);} }
+.hanzi{
+  font-size:.8rem; letter-spacing:.9em; text-indent:.9em; color:var(--gold);
+  margin-top:.4rem;
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{ animation-duration:.01s !important; animation-iteration-count:1 !important; transition-duration:.3s !important; }
+  #fx{ display:none; }
+}
